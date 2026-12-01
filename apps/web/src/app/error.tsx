@@ -3,8 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/brand-logo";
 
-export default function GlobalError({
+export default function RootError({
   error,
   reset,
 }: {
@@ -12,16 +13,23 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[global] error boundary caught:", error);
+    console.error("[app] error boundary caught:", error.digest ?? error.name);
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-center p-4">
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
-      <p className="text-muted-foreground text-sm max-w-sm">{error.message}</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
+      <BrandLogo name="Rudd" />
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          Please try again. If it keeps happening, contact hello@sarmadax.com{error.digest ? ` with code ${error.digest}` : ""}.
+        </p>
+      </div>
       <div className="flex gap-3">
-        <Button variant="outline" onClick={reset}>Try again</Button>
-        <Link href="/"><Button variant="ghost">Go home</Button></Link>
+        <Button onClick={reset}>Try again</Button>
+        <Link href="/">
+          <Button variant="outline">Go home</Button>
+        </Link>
       </div>
     </div>
   );

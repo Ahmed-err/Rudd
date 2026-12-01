@@ -1,10 +1,16 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import { DashboardNav } from "@/features/dashboard-nav";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { getSessionTenant } from "@/lib/session";
 import { countNeedsAttention } from "@/features/conversations/queries";
+
+export const metadata: Metadata = {
+  title: { default: "Dashboard", template: "%s — Rudd" },
+  robots: { index: false, follow: false },
+};
 
 const DashboardLayout = async ({ children }: { children: ReactNode }) => {
   if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {

@@ -6,13 +6,15 @@ import { db } from "@rudd/db";
 import { tenants, agentSettings } from "@rudd/db";
 import { eq } from "drizzle-orm";
 import { env } from "@/lib/env";
+import { deleteTenantData, tenantIdForClerkOrg } from "@/server/tenants";
 import { DEFAULT_WORKING_HOURS } from "@rudd/shared";
 
 const orgEventSchema = z.object({
   type: z.string(),
+  // organization.deleted carries only the id, so name must be optional.
   data: z.object({
     id: z.string(),
-    name: z.string(),
+    name: z.string().optional(),
     slug: z.string().optional(),
   }),
 });
@@ -50,7 +52,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid webhook signature" }, { status: 400 });
   }
 
-  if (payload.type === "organization.created") {
+  if (payload.type === "organization.deleted") {
+    const tenantId = await tenantIdForClerkOrg(payload.data.id);
+    if (tenantId) await deleteTenantData(tenantId);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (payload.type === "organization.updated" && payload.data.name) {
+    await db.update(tenants).set({ name: payload.data.name, updatedAt: new Date() }).where(eq(tenants.clerkOrgId, payload.data.id));
+    return NextResponse.json({ ok: true });
+  }
+
+  if (payload.type === "organization.created" && payload.data.name) {
     const { id: clerkOrgId, name } = payload.data;
 
     await db

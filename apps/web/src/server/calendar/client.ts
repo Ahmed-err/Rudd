@@ -241,6 +241,31 @@ export const updateCalendarEvent = async (
   if (!res.ok) throw new Error(`Update event failed with status ${res.status}`);
 };
 
+// Revokes our access at Google (best effort) and deletes the stored token.
+export const disconnectGoogleCalendar = async (tenantId: string): Promise<void> => {
+  const [account] = await db
+    .select({ encryptedRefreshToken: googleAccounts.encryptedRefreshToken })
+    .from(googleAccounts)
+    .where(withTenant(tenantId, googleAccounts.tenantId))
+    .limit(1);
+  if (!account) return;
+
+  try {
+    const token = await decrypt(account.encryptedRefreshToken);
+    await fetch("https://oauth2.googleapis.com/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token }),
+      signal: AbortSignal.timeout(GCAL_TIMEOUT_MS),
+    });
+  } catch (err) {
+    console.warn("[calendar] token revoke failed:", err instanceof Error ? err.message : "unknown");
+  }
+
+  await db.delete(googleAccounts).where(withTenant(tenantId, googleAccounts.tenantId));
+  clearCalendarTokenCache(tenantId);
+};
+
 // ── Delete calendar event ──────────────────────────────────────────────────────
 
 export const deleteCalendarEvent = async (

@@ -1,118 +1,136 @@
-export const metadata = {
-  title: "Privacy Policy — Rudd",
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage, LegalSection } from "@/components/legal-page";
+import { LEGAL } from "@/lib/legal";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Rudd collects, uses and protects business and customer data.",
+  alternates: { canonical: "/privacy" },
+  openGraph: { type: "website", siteName: "Rudd", url: "/privacy", title: "Privacy Policy — Rudd", description: "How Rudd collects, uses and protects business and customer data." },
 };
 
+const { company, product, contactEmail, privacyUpdated } = LEGAL;
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://rudd.sarmadax.com";
+
 export default function PrivacyPage() {
-  const updated = "April 28, 2026";
-  const contact = "hello@sarmadax.com";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://rudd.sarmadax.com";
-
   return (
-    <main className="max-w-3xl mx-auto px-6 py-12 prose prose-neutral">
-      <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
-      <p className="text-sm text-muted-foreground mb-8">Last updated: {updated}</p>
-
-      <section className="space-y-4 mb-8">
+    <LegalPage title="Privacy Policy" updated={privacyUpdated}>
+      <LegalSection title="1. Who we are">
         <p>
-          Rudd ("we", "our", or "us"), operated by Sarmadax, provides a WhatsApp AI appointment
-          booking platform. This Privacy Policy explains how we collect, use, and protect information
-          when you use our service at <a href={appUrl} className="text-primary">{appUrl}</a>.
+          {product} is a WhatsApp AI booking assistant operated by {company} (&quot;we&quot;, &quot;us&quot;) at{" "}
+          <a href={appUrl}>{appUrl}</a>. This policy explains what we collect, why, and the choices you have.
         </p>
-      </section>
-
-      <Section title="1. Information We Collect">
-        <ul>
-          <li><strong>WhatsApp messages</strong> — message content, sender phone number, and display name sent to your business WhatsApp number.</li>
-          <li><strong>Appointment data</strong> — service type, date, time, and notes entered during the booking flow.</li>
-          <li><strong>Account information</strong> — organisation name and email address provided when creating a workspace (via Clerk authentication).</li>
-          <li><strong>Google Calendar data</strong> — when you connect Google Calendar, we access your calendar to read availability (free/busy) and create or delete appointment events on your behalf.</li>
-          <li><strong>Usage data</strong> — error logs and basic telemetry to operate and improve the service.</li>
-        </ul>
-      </Section>
-
-      <Section title="2. How We Use Your Information">
-        <ul>
-          <li>To operate the AI booking assistant and respond to customer WhatsApp messages.</li>
-          <li>To create, update, and cancel appointments in your Google Calendar.</li>
-          <li>To display conversation history and appointment data in the dashboard.</li>
-          <li>To send escalation notification emails when a conversation requires human attention.</li>
-          <li>To improve the reliability and performance of the service.</li>
-        </ul>
-      </Section>
-
-      <Section title="3. Google API Services">
         <p>
-          Rudd's use of information received from Google APIs adheres to the{" "}
-          <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-primary" target="_blank" rel="noopener noreferrer">
+          For the personal data of a business&apos;s customers, that business is the controller and we process the data
+          on its behalf. If you messaged a business that uses {product}, contact that business about your data; we will
+          help them respond.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="2. Information we collect">
+        <ul>
+          <li><strong>Account information</strong>: your name, email and organisation, through our authentication provider Clerk.</li>
+          <li><strong>Business settings</strong>: business name, services, working hours, timezone, reminder settings and assistant instructions.</li>
+          <li><strong>WhatsApp messages</strong>: messages your customers send to your business number and the replies sent, with the customer&apos;s phone number and WhatsApp display name.</li>
+          <li><strong>Voice messages</strong>: audio notes are transcribed to text so the assistant can understand them; we store the transcript, not the audio.</li>
+          <li><strong>Appointments</strong>: service, date, time, notes, status (scheduled, completed, cancelled or no-show) and whether a reminder was sent.</li>
+          <li><strong>Lead information</strong>: name, phone number and details that you or your connected lead tools send to {product}.</li>
+          <li><strong>Google Calendar</strong>: free/busy times and the events {product} creates, when you connect a calendar.</li>
+          <li><strong>Technical data</strong>: error reports and logs needed to keep the service running.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="3. How we use it">
+        <ul>
+          <li>To reply to customers on WhatsApp, offer available times, and book, reschedule and cancel appointments.</li>
+          <li>To send appointment reminders and track attendance so you can see no-show rates.</li>
+          <li>To show conversations, contacts, appointments and statistics in your dashboard.</li>
+          <li>To email you when a conversation needs a person.</li>
+          <li>To secure, debug and improve the service.</li>
+        </ul>
+        <p>We do not sell personal data and do not use it for advertising.</p>
+      </LegalSection>
+
+      <LegalSection title="4. Google API Services">
+        <p>
+          {product}&apos;s use of information received from Google APIs adheres to the{" "}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
             Google API Services User Data Policy
           </a>
           , including the Limited Use requirements.
         </p>
-        <p>Specifically:</p>
         <ul>
-          <li>We only request access to Google Calendar (<code>calendar.events</code> scope) when you explicitly connect your calendar in Settings.</li>
-          <li>Google Calendar data is used solely to check availability and create/delete appointment events. It is never used for advertising or shared with third parties.</li>
-          <li>We store only the OAuth refresh token (encrypted with AES-256-GCM) necessary to maintain your connection. We do not store or read your full calendar data beyond what is needed to book appointments.</li>
-          <li>You can disconnect your Google Calendar at any time from Settings → Integrations, which deletes the stored token.</li>
+          <li>
+            We request <code>calendar.readonly</code> to check when you are busy and <code>calendar.events</code> to
+            create, move and delete the appointments {product} books. We only request access when you connect a calendar.
+          </li>
+          <li>Calendar data is used only to schedule your appointments. It is never used for advertising, sold, or shared beyond the sub-processors below.</li>
+          <li>We store only the OAuth refresh token, encrypted with AES-256-GCM. We do not store your calendar&apos;s events.</li>
+          <li>
+            You can disconnect at any time in Settings → Integrations. This revokes our access with Google and deletes the
+            stored token. You can also revoke access from your{" "}
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account</a>.
+          </li>
         </ul>
-      </Section>
+      </LegalSection>
 
-      <Section title="4. Data Storage and Security">
+      <LegalSection title="5. Storage and security">
         <ul>
-          <li>All data is stored in a Neon PostgreSQL database hosted in the EU (Frankfurt).</li>
-          <li>OAuth tokens (Google and WhatsApp) are encrypted at rest using AES-256-GCM before storage.</li>
-          <li>All data transmissions use HTTPS/TLS.</li>
-          <li>Access to production data is restricted to authorised personnel only.</li>
+          <li>Data is stored in a PostgreSQL database run by Neon in the EU (Frankfurt).</li>
+          <li>Google and WhatsApp access tokens are encrypted at rest with AES-256-GCM.</li>
+          <li>All connections use HTTPS/TLS, and every database query is scoped to a single business.</li>
+          <li>Access to production data is limited to authorised personnel.</li>
         </ul>
-      </Section>
+      </LegalSection>
 
-      <Section title="5. Data Sharing">
-        <p>We do not sell your data. We share data only with the following sub-processors necessary to operate the service:</p>
+      <LegalSection title="6. Sub-processors">
+        <p>We share data only with providers that help us run the service:</p>
         <ul>
-          <li><strong>Vercel</strong> — hosting and serverless compute</li>
-          <li><strong>Neon</strong> — database</li>
-          <li><strong>Clerk</strong> — authentication and organisation management</li>
-          <li><strong>Groq / OpenAI</strong> — AI language model (message content is sent to generate replies)</li>
-          <li><strong>Inngest</strong> — background job processing</li>
-          <li><strong>Resend</strong> — transactional email (escalation notifications)</li>
-          <li><strong>Meta (WhatsApp)</strong> — message delivery</li>
+          <li><strong>Meta (WhatsApp Business Platform)</strong>: sending and receiving messages</li>
+          <li><strong>Groq or OpenAI</strong>: generating replies and transcribing voice messages (message content is sent to them)</li>
+          <li><strong>Google</strong>: calendar availability and events, when connected</li>
+          <li><strong>Vercel</strong>: hosting</li>
+          <li><strong>Neon</strong>: database</li>
+          <li><strong>Clerk</strong>: sign-in and organisation management</li>
+          <li><strong>Inngest</strong>: background jobs such as replies and reminders</li>
+          <li><strong>Resend</strong>: notification emails</li>
+          <li><strong>Sentry</strong>: error reports</li>
         </ul>
-      </Section>
+      </LegalSection>
 
-      <Section title="6. Data Retention">
+      <LegalSection title="7. Retention and deletion">
+        <ul>
+          <li>We keep conversations, contacts and appointments while your organisation exists.</li>
+          <li>
+            When you delete your organisation, its data is deleted from our database immediately, and from backups within
+            30 days.
+          </li>
+          <li>Disconnecting Google Calendar or WhatsApp deletes the stored token immediately.</li>
+          <li>You can ask us to delete specific contacts or conversations by emailing us.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="8. Your rights">
         <p>
-          Conversation messages and appointment records are retained for as long as your workspace
-          exists. You may request deletion of your data by contacting us at the email below.
-          Deleting your organisation account removes all associated data within 30 days.
+          Depending on where you live, you may have the right to access, correct, export or delete your personal data,
+          and to object to or restrict its processing. Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and we
+          will respond within 30 days. You can also complain to your local data protection authority.
         </p>
-      </Section>
+      </LegalSection>
 
-      <Section title="7. Your Rights">
-        <p>You have the right to:</p>
-        <ul>
-          <li>Access the personal data we hold about you.</li>
-          <li>Request correction of inaccurate data.</li>
-          <li>Request deletion of your data.</li>
-          <li>Disconnect any third-party integration (Google Calendar, WhatsApp) at any time.</li>
-        </ul>
-        <p>To exercise these rights, contact us at <a href={`mailto:${contact}`} className="text-primary">{contact}</a>.</p>
-      </Section>
-
-      <Section title="8. Contact">
+      <LegalSection title="9. Changes">
         <p>
-          If you have questions about this Privacy Policy, please contact us at{" "}
-          <a href={`mailto:${contact}`} className="text-primary">{contact}</a>.
+          We will post updates here and change the date above. If a change is material, we will notify account owners by
+          email. See also our <Link href="/terms">Terms of Service</Link>.
         </p>
-      </Section>
-    </main>
-  );
-}
+      </LegalSection>
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-8">
-      <h2 className="text-xl font-semibold mb-3">{title}</h2>
-      <div className="space-y-3 text-sm leading-relaxed text-foreground/80">{children}</div>
-    </section>
+      <LegalSection title="10. Contact">
+        <p>
+          Questions about privacy: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }
