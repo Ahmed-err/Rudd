@@ -8,7 +8,8 @@ const isWebhookPath = (pathname: string) =>
   pathname.startsWith("/api/webhook") ||
   pathname.startsWith("/api/webhooks") ||
   pathname.startsWith("/api/inngest") ||
-  pathname.startsWith("/api/outbound");
+  pathname.startsWith("/api/outbound") ||
+  pathname.startsWith("/api/internal/console");
 
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;
