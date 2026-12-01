@@ -6,8 +6,9 @@ import {
   CalendarX,
   CircleAlert,
   MessagesSquare,
-  Send,
+  UserX,
 } from "lucide-react";
+import { MIN_SAMPLE } from "@/features/appointments/outcomes";
 import { getSessionTenant } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 import { getDashboardData } from "@/features/dashboard/queries";
@@ -22,6 +23,22 @@ export default async function DashboardPage() {
   const data = await getDashboardData(tenantId);
   const d = t.dashboard;
   const isNew = data.stats.conversations30d === 0 && data.stats.upcoming === 0 && data.stats.bookings30d === 0;
+
+  const pct = (r: number) => new Intl.NumberFormat(t.locale, { style: "percent", maximumFractionDigits: 0 }).format(r);
+  const fill = (tpl: string, v: Record<string, number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
+  const impactRow = (label: string, r: { total: number; noShows: number; rate: number | null }) => (
+    <div className="flex items-center justify-between gap-3 py-3">
+      <div>
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-xs text-muted-foreground">
+          {r.rate === null
+            ? fill(d.notEnoughData, { n: MIN_SAMPLE - r.total })
+            : fill(d.ofAppointments, { noShows: r.noShows, total: r.total })}
+        </p>
+      </div>
+      <p className="text-2xl font-semibold tabular-nums">{r.rate === null ? "—" : pct(r.rate)}</p>
+    </div>
+  );
 
   const fmtWhen = (date: Date) =>
     new Intl.DateTimeFormat(t.locale, {
@@ -54,7 +71,11 @@ export default async function DashboardPage() {
           <StatTile label={d.bookings30d} value={data.stats.bookings30d} icon={<CalendarCheck className="size-4" />} />
           <StatTile label={d.upcoming} value={data.stats.upcoming} icon={<CalendarClock className="size-4" />} />
           <StatTile label={d.conversations30d} value={data.stats.conversations30d} icon={<MessagesSquare className="size-4" />} />
-          <StatTile label={d.messagesSent30d} value={data.stats.aiReplies30d} icon={<Send className="size-4" />} />
+          <StatTile
+            label={d.noShowRate}
+            value={data.outcomes.noShowRate === null ? "—" : pct(data.outcomes.noShowRate)}
+            icon={<UserX className="size-4" />}
+          />
           <StatTile label={d.cancellations30d} value={data.stats.cancellations30d} icon={<CalendarX className="size-4" />} />
           <StatTile
             label={d.needsAttention}
@@ -100,6 +121,15 @@ export default async function DashboardPage() {
           )}
         </section>
       </div>
+
+      <section className="rounded-xl border bg-card px-5 py-4 shadow-xs">
+        <h2 className="text-sm font-medium">{d.reminderImpactTitle}</h2>
+        <p className="text-xs text-muted-foreground">{d.reminderImpactHint}</p>
+        <div className="mt-2 grid divide-y sm:grid-cols-2 sm:gap-8 sm:divide-y-0">
+          {impactRow(d.withReminder, data.outcomes.withReminder)}
+          {impactRow(d.withoutReminder, data.outcomes.withoutReminder)}
+        </div>
+      </section>
 
       <section className="rounded-xl border bg-card shadow-xs">
         <header className="flex items-center justify-between border-b px-5 py-3">

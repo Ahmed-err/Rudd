@@ -48,6 +48,13 @@ const listDueAppointments = async (cfg: TenantReminderConfig, now: Date) =>
     )
     .limit(200);
 
+const setReminderStatus = async (tenantId: string, appointmentId: string, status: string): Promise<void> => {
+  await db
+    .update(appointments)
+    .set({ reminderStatus: status })
+    .where(and(withTenant(tenantId, appointments.tenantId), eq(appointments.id, appointmentId)));
+};
+
 const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): Promise<string> => {
   const now = new Date();
   // Claim first so overlapping runs can't both send.
@@ -73,7 +80,7 @@ const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): P
   const release = () =>
     db
       .update(appointments)
-      .set({ reminderSentAt: null })
+      .set({ reminderSentAt: null, reminderStatus: null })
       .where(and(withTenant(cfg.tenantId, appointments.tenantId), eq(appointments.id, appointmentId)));
 
   try {
@@ -90,7 +97,10 @@ const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): P
       .innerJoin(waAccounts, eq(waAccounts.tenantId, contacts.tenantId))
       .where(and(withTenant(cfg.tenantId, contacts.tenantId), eq(contacts.id, claimed.contactId)))
       .limit(1);
-    if (!row) return "no_whatsapp_or_conversation";
+    if (!row) {
+      await setReminderStatus(cfg.tenantId, appointmentId, "skipped_no_whatsapp");
+      return "no_whatsapp_or_conversation";
+    }
 
     const [lastInbound] = await db
       .select({ createdAt: messages.createdAt, body: messages.body })
@@ -120,7 +130,10 @@ const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): P
     });
 
     // Skipped reminders stay claimed: they would be skipped again on every run.
-    if (plan.kind === "skip") return `skipped:${plan.reason}`;
+    if (plan.kind === "skip") {
+      await setReminderStatus(cfg.tenantId, appointmentId, `skipped_${plan.reason}`);
+      return `skipped:${plan.reason}`;
+    }
 
     const accessToken = await decrypt(row.encryptedAccessToken);
     const credentials = { to: row.waId, phoneNumberId: row.phoneNumberId, accessToken };
@@ -137,6 +150,7 @@ const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): P
       role: "assistant",
       body: plan.body,
     });
+    await setReminderStatus(cfg.tenantId, appointmentId, `sent_${plan.kind}`);
     return `sent:${plan.kind}`;
   } catch (err) {
     await release();

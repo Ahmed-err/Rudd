@@ -101,9 +101,11 @@ export const appointments = pgTable("appointments", {
   serviceId: text("service_id"),
   startAt: timestamp("start_at").notNull(),
   endAt: timestamp("end_at").notNull(),
-  status: varchar("status", { length: 64 }).notNull().default("scheduled"), // scheduled | completed | cancelled
+  status: varchar("status", { length: 64 }).notNull().default("scheduled"), // scheduled | completed | cancelled | no_show
   notes: text("notes"),
   reminderSentAt: timestamp("reminder_sent_at"),
+  // sent_text | sent_template | skipped_<reason>; reminderSentAt alone also marks skipped claims.
+  reminderStatus: varchar("reminder_status", { length: 48 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (t) => [
