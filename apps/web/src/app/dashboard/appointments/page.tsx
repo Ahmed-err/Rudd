@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { getSessionTenant } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
@@ -19,6 +20,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { getAgentSettings } from "@/features/settings/queries";
 import { parseServices } from "@rudd/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+export const metadata: Metadata = { title: "Appointments" };
 
 export default async function AppointmentsPage({
   searchParams,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getSessionTenant } from "@/lib/session";
@@ -8,6 +9,8 @@ import { ReplyBox } from "@/features/conversations/reply-box";
 import { AutoRefresh } from "@/features/conversations/auto-refresh";
 import { MessageList } from "@/features/conversations/message-list";
 import { StatusBadge } from "@/components/status-badge";
+
+export const metadata: Metadata = { title: "Conversation" };
 
 export default async function ConversationDetailPage({
   params,

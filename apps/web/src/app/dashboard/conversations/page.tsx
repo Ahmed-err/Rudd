@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getSessionTenant } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
@@ -10,6 +11,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 
 const FILTERS = ["all", "active", "escalated", "resolved"] as const;
+
+export const metadata: Metadata = { title: "Conversations" };
 
 export default async function ConversationsPage({
   searchParams,

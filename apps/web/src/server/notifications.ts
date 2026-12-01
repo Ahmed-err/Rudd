@@ -19,16 +19,18 @@ export const buildEscalationEmail = (
   appUrl: string,
 ): { subject: string; html: string } => {
   const displayName = payload.contactName ?? payload.contactWaId;
-  const link = `${appUrl.replace(/\/$/, "")}/dashboard/conversations/${encodeURIComponent(payload.conversationId)}`;
+  const base = appUrl.replace(/\/$/, "");
+  const link = `${base}/dashboard/conversations/${encodeURIComponent(payload.conversationId)}`;
   return {
     // Strip CR/LF so a crafted WhatsApp profile name can't inject headers.
     subject: `Conversation needs attention — ${displayName}`.replace(/[\r\n]+/g, " "),
     html: `
+      <img src="${escapeHtml(base)}/brand/rudd-logo-email.png" alt="Rudd" width="126" height="48" style="display:block;margin-bottom:20px" />
       <p>A conversation for <strong>${escapeHtml(payload.tenantName)}</strong> needs your attention. The AI assistant has paused for this customer.</p>
       <p><strong>Customer:</strong> ${escapeHtml(displayName)}</p>
       <p><strong>WhatsApp:</strong> ${escapeHtml(payload.contactWaId)}</p>
       ${payload.reason ? `<p><strong>Reason:</strong> ${escapeHtml(payload.reason)}</p>` : ""}
-      <a href="${escapeHtml(link)}" style="display:inline-block;margin-top:12px;padding:10px 20px;background:#0f172a;color:#fff;text-decoration:none;border-radius:6px;">
+      <a href="${escapeHtml(link)}" style="display:inline-block;margin-top:12px;padding:10px 20px;background:#00704b;color:#fff;text-decoration:none;border-radius:6px;">
         View conversation
       </a>
     `,
