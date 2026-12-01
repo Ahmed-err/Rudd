@@ -113,6 +113,16 @@ packages/shared/   Zod types shared across packages
 CLAUDE.md          Rules for AI-assisted development
 ```
 
+## Brand
+
+Logo files live in `apps/web/public/brand/` (SVG and PNG, green and white). The favicon, Apple touch icon and
+social preview image are in `apps/web/src/app/` and are picked up automatically by Next.js. Brand green: `#00704b`.
+
+## Legal
+
+`/terms` and `/privacy` read shared values from `apps/web/src/lib/legal.ts`. Set `governingLaw` there to the
+jurisdiction where Sarmadax is registered, and have both pages reviewed by a lawyer before relying on them.
+
 ## Environment Variables
 
 See `apps/web/.env.example` for the full list with descriptions.

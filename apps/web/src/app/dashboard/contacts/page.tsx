@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
@@ -14,6 +15,8 @@ const leadStatusColor: Record<string, string> = {
   qualified: "bg-green-100 text-green-800",
   unqualified: "bg-gray-100 text-gray-800",
 };
+
+export const metadata: Metadata = { title: "Contacts" };
 
 export default async function ContactsPage({
   searchParams,

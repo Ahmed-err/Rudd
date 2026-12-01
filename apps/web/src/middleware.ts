@@ -32,6 +32,8 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     "/sign-up(.*)",
     "/onboarding(.*)",
     "/privacy",
+    "/terms",
+    "/manifest.webmanifest",
     // Search engines fetch these signed out; behind auth.protect() they were 404.
     "/robots.txt",
     "/sitemap.xml",

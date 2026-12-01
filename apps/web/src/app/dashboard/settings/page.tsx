@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { getSessionTenant } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
@@ -7,10 +8,13 @@ import { ServicesEditor } from "@/features/settings/services-editor";
 import { WorkingHoursEditor } from "@/features/settings/working-hours-editor";
 import { WhatsAppSetup } from "@/features/settings/whatsapp-setup";
 import { ReminderSettingsForm } from "@/features/settings/reminder-settings-form";
+import { GoogleDisconnectButton } from "@/features/settings/google-disconnect-button";
 import { Button } from "@/components/ui/button";
 import { parseServices } from "@rudd/shared";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage({
   searchParams,
@@ -131,6 +135,11 @@ export default async function SettingsPage({
                   <a href="/api/oauth/google">
                     <Button variant="outline" size="sm">{t.settings.integrations.reconnect}</Button>
                   </a>
+                  <GoogleDisconnectButton
+                    label={t.settings.integrations.googleDisconnect}
+                    pendingLabel={t.settings.integrations.googleDisconnecting}
+                    confirmLabel={t.settings.integrations.googleDisconnectConfirm}
+                  />
                 </div>
               ) : (
                 <a href="/api/oauth/google">

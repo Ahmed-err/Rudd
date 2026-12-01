@@ -19,10 +19,11 @@ describe("buildEscalationEmail", () => {
 
   it("escapes customer-controlled fields", () => {
     const { html } = buildEscalationEmail(payload, "https://app.example.com/");
-    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img");
     expect(html).toContain("https://app.example.com/dashboard/conversations/c1");
     expect(html).toContain("Wants a refund");
+    expect(html).toContain('src="https://app.example.com/brand/rudd-logo-email.png"');
   });
 
   it("keeps the subject on one line", () => {

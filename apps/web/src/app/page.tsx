@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   BellRing,
@@ -16,6 +17,39 @@ import { getLocale, getT } from "@/lib/i18n/server";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import type { T } from "@/lib/i18n/translations";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://rudd.sarmadax.com";
+
+// Structured data so search engines can show the logo and describe the product.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${appUrl}/#org`,
+      name: "Sarmadax",
+      url: appUrl,
+      logo: `${appUrl}/brand/icon-512.png`,
+      email: "hello@sarmadax.com",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Rudd",
+      url: appUrl,
+      image: `${appUrl}/brand/icon-512.png`,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description:
+        "AI receptionist for WhatsApp that answers customers in Arabic and English, books, reschedules and reminds appointments using Google Calendar.",
+      inLanguage: ["en", "ar"],
+      publisher: { "@id": `${appUrl}/#org` },
+    },
+  ],
+};
 
 const FEATURE_ICONS = [CalendarClock, Languages, CalendarCheck, BellRing, UserRound, Mic];
 
@@ -63,9 +97,16 @@ const HomePage = async () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from constants
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
-          <BrandLogo name={t.nav.brand} />
+          <Link href="/" aria-label="Rudd home">
+            <BrandLogo name={t.nav.brand} />
+          </Link>
           <nav className="flex items-center gap-2">
             <LanguageSwitcher current={locale} className="w-auto" />
             <Link href="/sign-in" className="hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent sm:block">
@@ -168,9 +209,14 @@ const HomePage = async () => {
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground md:px-8">
           <span>© {new Date().getFullYear()} {t.nav.brand}</span>
-          <Link href="/privacy" className="hover:text-foreground">
-            {h.privacy}
-          </Link>
+          <span className="flex gap-4">
+            <Link href="/terms" className="hover:text-foreground">
+              {h.terms}
+            </Link>
+            <Link href="/privacy" className="hover:text-foreground">
+              {h.privacy}
+            </Link>
+          </span>
         </div>
       </footer>
     </div>

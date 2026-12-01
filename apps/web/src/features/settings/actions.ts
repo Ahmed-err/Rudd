@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { encrypt } from "@/server/crypto";
 import { verifyPhoneNumberAccess } from "@/server/whatsapp/client";
+import { disconnectGoogleCalendar } from "@/server/calendar/client";
 
 const settingsSchema = z.object({
   businessName: z.string().trim().min(1).max(200),
@@ -150,4 +151,10 @@ export const saveReminderSettings = async (input: ReminderSettingsInput): Promis
 
   revalidatePath("/dashboard/settings");
   return { ok: true };
+};
+
+export const disconnectGoogle = async (): Promise<void> => {
+  const { tenantId } = await getSessionTenant();
+  await disconnectGoogleCalendar(tenantId);
+  revalidatePath("/dashboard/settings");
 };
