@@ -8,6 +8,7 @@ const STYLES: Record<string, { pill: string; dot: string }> = {
   paused: { pill: "bg-sky-50 text-sky-900 ring-sky-200", dot: "bg-sky-500" },
   resolved: { pill: "bg-slate-100 text-slate-700 ring-slate-200", dot: "bg-slate-400" },
   completed: { pill: "bg-slate-100 text-slate-700 ring-slate-200", dot: "bg-slate-400" },
+  no_show: { pill: "bg-orange-50 text-orange-800 ring-orange-200", dot: "bg-orange-500" },
   cancelled: { pill: "bg-rose-50 text-rose-800 ring-rose-200", dot: "bg-rose-500" },
 };
 

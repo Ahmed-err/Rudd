@@ -85,6 +85,10 @@ Hi {{1}}, this is a reminder of your appointment at {{2}} on {{3}}. Reply to thi
 
 `{{1}}` customer name, `{{2}}` business name, `{{3}}` date and time.
 
+## Appointment Outcomes
+
+An hourly Inngest job marks scheduled appointments **completed** two hours after they end. Owners flip the exceptions to **no-show** (or back) from **Appointments → Past**. The dashboard shows the 30-day no-show rate and compares it for appointments that did and didn't get a reminder, once at least five finished appointments exist in each group.
+
 ## LeadHunter Outbound API
 
 `POST /api/outbound/lead` with `Authorization: Bearer $LEADHUNTER_API_KEY`:
