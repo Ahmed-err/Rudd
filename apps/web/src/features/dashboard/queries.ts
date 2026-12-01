@@ -1,6 +1,7 @@
 import "server-only";
 import { db, appointments, contacts, conversations, messages, agentSettings, withTenant } from "@rudd/db";
-import { and, asc, count, desc, eq, gte, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
+import { computeOutcomeStats, type OutcomeStats } from "@/features/appointments/outcomes";
 import { parseServices } from "@rudd/shared";
 
 const DAY = 24 * 60 * 60_000;
@@ -16,6 +17,7 @@ export type DashboardData = {
     upcoming: number;
     needsAttention: number;
   };
+  outcomes: OutcomeStats;
   bookingsByDay: Array<{ date: string; count: number }>;
   nextAppointments: Array<{
     id: string;
@@ -56,6 +58,7 @@ export const getDashboardData = async (tenantId: string, now = new Date()): Prom
     recentBookings,
     next,
     attention,
+    finished,
   ] = await Promise.all([
     db
       .select({ timezone: agentSettings.timezone, services: agentSettings.services })
@@ -102,6 +105,17 @@ export const getDashboardData = async (tenantId: string, now = new Date()): Prom
       .where(attentionWhere)
       .orderBy(desc(conversations.lastMessageAt))
       .limit(5),
+    db
+      .select({ status: appointments.status, reminderStatus: appointments.reminderStatus })
+      .from(appointments)
+      .where(
+        and(
+          withTenant(tenantId, appointments.tenantId),
+          inArray(appointments.status, ["completed", "no_show"]),
+          gte(appointments.startAt, since30),
+          lt(appointments.startAt, now),
+        ),
+      ),
   ]);
 
   const timeZone = settings?.timezone ?? "UTC";
@@ -127,6 +141,7 @@ export const getDashboardData = async (tenantId: string, now = new Date()): Prom
       upcoming: upcoming?.n ?? 0,
       needsAttention: attentionCount?.n ?? 0,
     },
+    outcomes: computeOutcomeStats(finished),
     bookingsByDay,
     nextAppointments: next.map((a) => ({
       id: a.id,

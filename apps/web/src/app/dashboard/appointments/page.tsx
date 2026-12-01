@@ -1,10 +1,20 @@
 import { PageHeader } from "@/components/page-header";
 import { getSessionTenant } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
-import { listAppointments, countAppointments, APPOINTMENTS_PAGE_SIZE } from "@/features/appointments/queries";
+import Link from "next/link";
+import {
+  listAppointments,
+  countAppointments,
+  APPOINTMENTS_PAGE_SIZE,
+  APPOINTMENT_VIEWS,
+  type AppointmentView,
+} from "@/features/appointments/queries";
+import { OutcomeButtons } from "@/features/appointments/outcome-buttons";
+import { nextOutcomes } from "@/features/appointments/outcomes";
+import { cn } from "@/lib/utils";
 import { CancelButton } from "@/features/appointments/cancel-button";
 import { Pagination } from "@/components/pagination";
-import { CalendarDays } from "lucide-react";
+import { BellRing, CalendarDays } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { getAgentSettings } from "@/features/settings/queries";
 import { parseServices } from "@rudd/shared";
@@ -13,17 +23,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export default async function AppointmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; view?: string }>;
 }) {
-  const [{ tenantId }, t, { page: pageParam }] = await Promise.all([
+  const [{ tenantId }, t, { page: pageParam, view: viewParam }] = await Promise.all([
     getSessionTenant(),
     getT(),
     searchParams,
   ]);
   const page = Math.max(0, Number(pageParam ?? 0));
+  const view: AppointmentView = APPOINTMENT_VIEWS.find((v) => v === viewParam) ?? "upcoming";
+  const now = new Date();
   const [appts, total, settings] = await Promise.all([
-    listAppointments(tenantId, page),
-    countAppointments(tenantId),
+    listAppointments(tenantId, view, page, now),
+    countAppointments(tenantId, view, now),
     getAgentSettings(tenantId),
   ]);
   const timeZone = settings?.timezone ?? "UTC";
@@ -35,10 +47,25 @@ export default async function AppointmentsPage({
   return (
     <div className="space-y-6">
       <PageHeader title={t.appointments.title} description={t.appointments.subtitle} />
+      <div className="inline-flex flex-wrap gap-1 rounded-lg border bg-card p-1">
+        {APPOINTMENT_VIEWS.map((v) => (
+          <Link
+            key={v}
+            href={v === "upcoming" ? "/dashboard/appointments" : `/dashboard/appointments?view=${v}`}
+            aria-current={view === v ? "page" : undefined}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              view === v ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.appointments.views[v]}
+          </Link>
+        ))}
+      </div>
       {appts.length === 0 ? (
         <div className="rounded-xl border border-dashed bg-card px-6 py-14 text-center">
           <CalendarDays className="mx-auto size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-sm text-muted-foreground">{t.appointments.empty}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t.appointments.emptyView[view]}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
@@ -50,7 +77,7 @@ export default async function AppointmentsPage({
                 <TableHead className="w-52">{t.appointments.columns.dateTime}</TableHead>
                 <TableHead className="w-28">{t.appointments.columns.status}</TableHead>
                 <TableHead className="w-24">{t.appointments.columns.calendar}</TableHead>
-                <TableHead className="w-24">{t.appointments.columns.actions}</TableHead>
+                <TableHead className="w-44">{t.appointments.columns.actions}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -64,6 +91,14 @@ export default async function AppointmentsPage({
                       {" · "}
                       {fmtTime.format(a.startAt)}–{fmtTime.format(a.endAt)}
                     </span>
+                    {a.reminderStatus?.startsWith("sent_") && (
+                      <BellRing
+                        className="ms-1.5 inline size-3.5 text-primary"
+                        aria-label={t.appointments.reminderSent}
+                      >
+                        <title>{t.appointments.reminderSent}</title>
+                      </BellRing>
+                    )}
                   </TableCell>
                   <TableCell>
                     <StatusBadge
@@ -77,7 +112,14 @@ export default async function AppointmentsPage({
                       : <span className="text-xs text-muted-foreground">{t.appointments.notSynced}</span>}
                   </TableCell>
                   <TableCell className="">
-                    {a.status === "scheduled" && (
+                    {nextOutcomes(a, now).length > 0 && (
+                      <OutcomeButtons
+                        appointmentId={a.id}
+                        outcomes={nextOutcomes(a, now)}
+                        labels={t.appointments.outcome}
+                      />
+                    )}
+                    {a.status === "scheduled" && a.startAt > now && (
                       <CancelButton
                         appointmentId={a.id}
                         label={t.appointments.cancel}
@@ -94,7 +136,12 @@ export default async function AppointmentsPage({
         </div>
       )}
       {appts.length > 0 && (
-        <Pagination page={page} total={total} pageSize={APPOINTMENTS_PAGE_SIZE} searchParams={{}} />
+        <Pagination
+          page={page}
+          total={total}
+          pageSize={APPOINTMENTS_PAGE_SIZE}
+          searchParams={{ view: view === "upcoming" ? undefined : view }}
+        />
       )}
     </div>
   );
