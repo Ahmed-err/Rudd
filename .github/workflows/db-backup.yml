@@ -1,0 +1,57 @@
+name: Daily database backup
+
+# Neon's built-in snapshot schedules aren't on our plan, so we take a daily
+# copy-on-write branch of production instead. Each branch expires after 7 days
+# and Neon deletes it automatically, which keeps us inside the Privacy Policy's
+# 30-day backup retention promise. No data leaves Neon.
+#
+# Requires the repository secret NEON_API_KEY (Neon console → Account → API keys).
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEON_PROJECT_ID: withered-king-05705419
+      NEON_PARENT_BRANCH_ID: br-curly-sea-alllwnkg
+      RETENTION_DAYS: 7
+    steps:
+      - name: Create today's backup branch
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NEON_API_KEY}" ]; then
+            echo "::error::NEON_API_KEY secret is not set"
+            exit 1
+          fi
+          name="daily-backup-$(date -u +%Y-%m-%d)"
+          expires="$(date -u -d "+${RETENTION_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)"
+          body=$(jq -n --arg name "$name" --arg parent "$NEON_PARENT_BRANCH_ID" --arg exp "$expires" \
+            '{branch: {name: $name, parent_id: $parent, expires_at: $exp}}')
+          status=$(curl -sS -o response.json -w '%{http_code}' -X POST \
+            "https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}/branches" \
+            -H "Authorization: Bearer ${NEON_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          if [ "$status" = "409" ] || grep -q "already exists" response.json; then
+            echo "Backup $name already exists; nothing to do."
+            exit 0
+          fi
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Neon API returned HTTP $status"
+            jq -c '{code, message}' response.json || true
+            exit 1
+          fi
+          jq -r '"Created \(.branch.name) (\(.branch.id)), expires \(.branch.expires_at)"' response.json

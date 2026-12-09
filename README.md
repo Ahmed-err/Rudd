@@ -113,6 +113,18 @@ packages/shared/   Zod types shared across packages
 CLAUDE.md          Rules for AI-assisted development
 ```
 
+## Preview Deployments and Backups
+
+- **Previews** use their own Neon branch `preview`: same schema, no production data, and a password that differs
+  from production's. Vercel's Preview environment has its own `DATABASE_URL`, and `MIGRATE_ON_BUILD=1` makes
+  `scripts/vercel-build.sh` apply new migrations to it on every preview build (it refuses on production).
+  Previews sign in with Clerk's **development** instance (`pk_test_…` / `sk_test_…`, set on the Preview target only).
+  Calendar connect and WhatsApp still point at production, so test those on production.
+- **Production migrations** stay manual: `DATABASE_URL=<production> pnpm --filter @rudd/db migrate`.
+- **Backups**: `.github/workflows/db-backup.yml` creates a `daily-backup-YYYY-MM-DD` Neon branch every night that
+  Neon deletes after 7 days. It needs the repository secret `NEON_API_KEY`. To restore, open the branch in the
+  Neon console and use "Restore" or point `DATABASE_URL` at it.
+
 ## Brand
 
 Logo files live in `apps/web/public/brand/` (SVG and PNG, green and white). The favicon, Apple touch icon and
@@ -120,8 +132,9 @@ social preview image are in `apps/web/src/app/` and are picked up automatically 
 
 ## Legal
 
-`/terms` and `/privacy` read shared values from `apps/web/src/lib/legal.ts`. Set `governingLaw` there to the
-jurisdiction where Sarmadax is registered, and have both pages reviewed by a lawyer before relying on them.
+`/terms` and `/privacy` read shared values from `apps/web/src/lib/legal.ts`. The Terms deliberately name no
+jurisdiction (Sarmadax is not yet a registered company); once it is, add a governing-law clause and have both
+pages reviewed by a lawyer.
 
 ## Environment Variables
 
