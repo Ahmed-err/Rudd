@@ -81,10 +81,10 @@ const clerkAppearance = {
     header: "items-start text-start",
     headerTitle: "text-start text-2xl font-semibold tracking-tight",
     headerSubtitle: "text-start text-sm text-muted-foreground",
-    socialButtonsBlockButton: "h-11 border-border bg-card shadow-none hover:bg-accent",
+    socialButtonsBlockButton: "h-11 border border-solid border-input bg-card shadow-none hover:bg-accent",
     dividerLine: "bg-border",
     formFieldLabel: "font-medium",
-    formFieldInput: "h-11 border-input shadow-none",
+    formFieldInput: "h-11 border border-solid border-input bg-card shadow-none focus:border-ring focus:ring-2 focus:ring-ring/30",
     formButtonPrimary: "h-11 bg-primary bg-none text-sm font-medium shadow-none hover:bg-primary/90",
     footer: "bg-transparent bg-none",
     footerAction: "justify-center",
@@ -99,10 +99,10 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
 
   if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
     const { ClerkProvider } = await import("@clerk/nextjs");
-    const { arSA } = await import("@clerk/localizations");
+    const { clerkArabic } = await import("@/lib/clerk-localization");
     return (
       <ClerkProvider
-        {...(locale === "ar" ? { localization: arSA } : {})}
+        {...(locale === "ar" ? { localization: clerkArabic } : {})}
         appearance={clerkAppearance}
       >
         <html lang={locale} dir={dir} className={htmlClass}>

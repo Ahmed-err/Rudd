@@ -17,6 +17,8 @@ export const LanguageSwitcher = ({ current, className }: { current: Locale; clas
       onClick={() => startTransition(() => setLocale(next))}
       disabled={isPending}
       lang={next}
+      // The label is in the *other* language, so it needs that language's font.
+      style={next === "ar" ? { fontFamily: "var(--font-noto-arabic), sans-serif" } : undefined}
       className={cn(
         "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-60",
         className,
