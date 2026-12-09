@@ -56,6 +56,24 @@ export const translations = {
       },
     },
 
+    auth: {
+      backHome: "Back to home",
+      panelTitle: "Your WhatsApp, answering and booking around the clock",
+      panelSubtitle: "Rudd replies to customers in Arabic and English, books real free times from your calendar and hands over to you when it matters.",
+      points: [
+        "Only offers times that are actually free",
+        "Reminders that cut no-shows",
+        "Pause the AI and reply yourself anytime",
+      ],
+      chatCustomer: "Can I book a consultation tomorrow?",
+      chatBot: "Of course! 10:00, 12:30 or 15:00?",
+      agreePrefix: "By creating an account you agree to the",
+      and: " and ",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      notConfigured: "Sign-in isn't configured in this environment.",
+    },
+
     dashboard: {
       title: "Dashboard",
       subtitle: "How your WhatsApp assistant is doing.",
@@ -327,6 +345,24 @@ export const translations = {
         bot2: "تم حجز استشارتك بكرة الساعة 12:30. هبعتلك تذكير قبلها بيوم.",
         booked: "تم حجز الموعد",
       },
+    },
+
+    auth: {
+      backHome: "العودة للرئيسية",
+      panelTitle: "واتساب يرد ويحجز لعملائك على مدار الساعة",
+      panelSubtitle: "يرد «رد» على عملائك بالعربية والإنجليزية، ويحجز المواعيد المتاحة فعلاً من تقويمك، ويحوّل المحادثة إليك عند الحاجة.",
+      points: [
+        "يعرض فقط الأوقات المتاحة فعلاً",
+        "تذكيرات تقلل الغياب",
+        "أوقف الرد الآلي ورد بنفسك في أي وقت",
+      ],
+      chatCustomer: "أقدر أحجز استشارة بكرة؟",
+      chatBot: "أكيد! 10:00 أو 12:30 أو 3:00؟",
+      agreePrefix: "بإنشاء حساب فإنك توافق على",
+      and: " و",
+      terms: "شروط الخدمة",
+      privacy: "سياسة الخصوصية",
+      notConfigured: "تسجيل الدخول غير مُعدّ في هذه البيئة.",
     },
 
     dashboard: {

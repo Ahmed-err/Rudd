@@ -54,6 +54,44 @@ export const viewport: Viewport = {
 };
 
 
+// Clerk forms sit inside our own layouts (AuthShell, onboarding), so they drop their card chrome
+// and pick up the app's font and colours. cssLayerName lets Tailwind utilities override Clerk's CSS.
+const clerkAppearance = {
+  cssLayerName: "clerk",
+  variables: {
+    colorPrimary: "#00704b",
+    colorText: "#14201d",
+    colorTextSecondary: "#5b6b67",
+    colorBackground: "#ffffff",
+    colorInputBackground: "#ffffff",
+    colorInputText: "#14201d",
+    borderRadius: "0.625rem",
+    fontFamily: "inherit",
+    fontSize: "0.9375rem",
+  },
+  layout: {
+    // Our layouts already show the Rudd logo.
+    logoPlacement: "none" as const,
+    socialButtonsVariant: "blockButton" as const,
+  },
+  elements: {
+    rootBox: "w-full",
+    cardBox: "w-full max-w-none rounded-none border-0 bg-transparent shadow-none",
+    card: "gap-7 rounded-none border-0 bg-transparent px-0 pt-0 pb-2 shadow-none",
+    header: "items-start text-start",
+    headerTitle: "text-start text-2xl font-semibold tracking-tight",
+    headerSubtitle: "text-start text-sm text-muted-foreground",
+    socialButtonsBlockButton: "h-11 border-border bg-card shadow-none hover:bg-accent",
+    dividerLine: "bg-border",
+    formFieldLabel: "font-medium",
+    formFieldInput: "h-11 border-input shadow-none",
+    formButtonPrimary: "h-11 bg-primary bg-none text-sm font-medium shadow-none hover:bg-primary/90",
+    footer: "bg-transparent bg-none",
+    footerAction: "justify-center",
+    footerActionLink: "font-medium text-primary hover:text-primary/80",
+  },
+};
+
 const RootLayout = async ({ children }: { children: ReactNode }) => {
   const locale = await getLocale();
   const dir = locale === "ar" ? "rtl" : "ltr";
@@ -61,13 +99,11 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
 
   if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
     const { ClerkProvider } = await import("@clerk/nextjs");
+    const { arSA } = await import("@clerk/localizations");
     return (
       <ClerkProvider
-        appearance={{
-          variables: { colorPrimary: "#00704b", borderRadius: "0.75rem" },
-          // Our pages show the Rudd logo above Clerk's forms, so Clerk shouldn't add a second one.
-          layout: { logoPlacement: "none" },
-        }}
+        {...(locale === "ar" ? { localization: arSA } : {})}
+        appearance={clerkAppearance}
       >
         <html lang={locale} dir={dir} className={htmlClass}>
           <body>{children}</body>

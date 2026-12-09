@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
-import { BrandLogo } from "@/components/brand-logo";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default function SignInPage() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background p-4">
-      <Link href="/" aria-label="Rudd home">
-        <BrandLogo name="Rudd" />
-      </Link>
-      <SignIn forceRedirectUrl="/dashboard" />
-    </div>
-  );
+export default async function SignInPage() {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    const t = await getT();
+    return <p className="text-center text-sm text-muted-foreground">{t.auth.notConfigured}</p>;
+  }
+  return <SignIn forceRedirectUrl="/dashboard" />;
 }

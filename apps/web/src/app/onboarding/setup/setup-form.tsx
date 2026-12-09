@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { completeTenantSetup } from "../actions";
 import type { T } from "@/lib/i18n/translations";
 
@@ -58,12 +57,12 @@ export const SetupForm = ({ defaultBusinessName, t }: Props) => {
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle>{t.cardTitle}</CardTitle>
-        <CardDescription>{t.cardDescription}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="w-full space-y-7">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+        <p className="text-sm text-muted-foreground">{t.description}</p>
+      </div>
+      <div>
         <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
             <div className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">{error}</div>
@@ -124,11 +123,11 @@ export const SetupForm = ({ defaultBusinessName, t }: Props) => {
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={isPending || services.length === 0}>
+          <Button type="submit" className="h-11 w-full" disabled={isPending || services.length === 0}>
             {isPending ? t.finishing : t.finish}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
