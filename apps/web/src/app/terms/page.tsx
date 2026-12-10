@@ -10,14 +10,14 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Rudd", url: "/terms", title: "Terms of Service — Rudd", description: "The terms that govern use of Rudd, the WhatsApp AI booking assistant by Sarmadax." },
 };
 
-const { company, product, contactEmail, governingLaw, termsUpdated } = LEGAL;
+const { company, product, contactEmail, termsUpdated } = LEGAL;
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated={termsUpdated}>
       <LegalSection title="1. Agreement">
         <p>
-          These Terms of Service (the &quot;Terms&quot;) govern your use of {product}, a service operated by {company}{" "}
+          These Terms of Service (the &quot;Terms&quot;) govern your use of {product}, a service operated under the name {company}{" "}
           (&quot;we&quot;, &quot;us&quot;). By creating an account or using {product}, you agree to these Terms on behalf of
           yourself and the business you represent (&quot;you&quot;). If you do not agree, do not use the service.
         </p>
@@ -152,12 +152,21 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="15. Governing law">
-        <p>
-          These Terms are governed by {governingLaw}, and disputes will be resolved by its competent courts, unless the
-          law where you are based requires otherwise. If an Arabic or other translation conflicts with this English
-          version, the English version prevails.
-        </p>
+      <LegalSection title="15. Disputes and applicable law">
+        <ul>
+          <li>
+            If you have a complaint, email us first at <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. We will
+            try in good faith to resolve it within 30 days before either party starts formal proceedings.
+          </li>
+          <li>
+            If it is not resolved, these Terms and any dispute about them are governed by the law that applies under the
+            conflict-of-laws rules of the competent court, and either party may bring the dispute before the courts that
+            have jurisdiction over it.
+          </li>
+          <li>Nothing in these Terms removes rights you have under mandatory consumer or business protection law where you are based.</li>
+          <li>If an Arabic or other translation conflicts with this English version, the English version prevails.</li>
+          <li>If any part of these Terms is found unenforceable, the rest remains in effect.</li>
+        </ul>
       </LegalSection>
 
       <LegalSection title="16. Contact">
