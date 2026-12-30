@@ -77,7 +77,7 @@ CI (`.github/workflows/ci.yml`) runs all three plus a migration drift check and 
 
 ## Appointment Reminders
 
-Enable in **Settings → Reminders**. An Inngest cron checks every 15 minutes and messages customers the configured number of hours before their appointment. Inside WhatsApp's 24-hour window a normal message is sent; outside it, an approved template is required. Create a **Utility** template in Meta Business Manager with three body variables:
+Enable in **Settings → Reminders**. An Inngest cron checks every 30 minutes and messages customers the configured number of hours before their appointment. Inside WhatsApp's 24-hour window a normal message is sent; outside it, an approved template is required. Create a **Utility** template in Meta Business Manager with three body variables:
 
 ```
 Hi {{1}}, this is a reminder of your appointment at {{2}} on {{3}}. Reply to this message to reschedule or cancel.

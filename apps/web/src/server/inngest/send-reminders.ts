@@ -161,7 +161,8 @@ const sendReminder = async (cfg: TenantReminderConfig, appointmentId: string): P
 export const sendAppointmentReminders = inngest.createFunction(
   {
     id: "send-appointment-reminders",
-    triggers: [{ cron: "*/15 * * * *" }],
+    // Each run wakes the database for five minutes; :07 is shared with complete-past-appointments.
+    triggers: [{ cron: "7,37 * * * *" }],
     concurrency: { limit: 1 },
     retries: 2,
   },

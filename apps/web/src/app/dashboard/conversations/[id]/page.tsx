@@ -27,7 +27,7 @@ export default async function ConversationDetailPage({
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-7.5rem)] max-w-3xl flex-col overflow-hidden rounded-xl border bg-card shadow-xs md:h-[calc(100dvh-4rem)]">
-      <AutoRefresh intervalMs={5000} />
+      <AutoRefresh intervalMs={10000} />
       {/* Header */}
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3">
         <Link

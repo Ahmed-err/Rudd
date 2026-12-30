@@ -39,7 +39,7 @@ export default async function ConversationsPage({
 
   return (
     <div className="space-y-6">
-      <AutoRefresh intervalMs={10000} />
+      <AutoRefresh intervalMs={30000} />
       <PageHeader title={t.conversations.title} description={t.conversations.subtitle} />
 
       {waId && (

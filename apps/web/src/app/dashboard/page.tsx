@@ -52,7 +52,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <AutoRefresh intervalMs={30000} />
+      <AutoRefresh intervalMs={120000} />
       <PageHeader title={d.title} description={d.subtitle} />
 
       {isNew && (
