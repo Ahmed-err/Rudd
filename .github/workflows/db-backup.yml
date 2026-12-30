@@ -1,7 +1,8 @@
 name: Daily database backup
 
 # Neon's built-in snapshot schedules aren't on our plan, so we take a daily
-# copy-on-write branch of production instead. Each branch expires after 7 days
+# copy-on-write branch of production instead. Each branch expires after 4 days (the
+# free plan holds 10 branches in all; at 7 days the limit was reached and backups failed)
 # and Neon deletes it automatically, which keeps us inside the Privacy Policy's
 # 30-day backup retention promise. No data leaves Neon.
 #
@@ -25,7 +26,7 @@ jobs:
     env:
       NEON_PROJECT_ID: withered-king-05705419
       NEON_PARENT_BRANCH_ID: br-curly-sea-alllwnkg
-      RETENTION_DAYS: 7
+      RETENTION_DAYS: 4
     steps:
       - name: Create today's backup branch
         env:
