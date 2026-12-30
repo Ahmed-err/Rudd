@@ -122,7 +122,7 @@ CLAUDE.md          Rules for AI-assisted development
   Calendar connect and WhatsApp still point at production, so test those on production.
 - **Production migrations** stay manual: `DATABASE_URL=<production> pnpm --filter @rudd/db migrate`.
 - **Backups**: `.github/workflows/db-backup.yml` creates a `daily-backup-YYYY-MM-DD` Neon branch every night that
-  Neon deletes after 7 days. It needs the repository secret `NEON_API_KEY`. To restore, open the branch in the
+  Neon deletes after 4 days. It needs the repository secret `NEON_API_KEY`. To restore, open the branch in the
   Neon console and use "Restore" or point `DATABASE_URL` at it.
 
 ## Brand
